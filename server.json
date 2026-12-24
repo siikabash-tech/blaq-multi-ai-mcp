@@ -4,7 +4,7 @@
   "title": "BLAQ-MULTI-AI (Public BMI)",
   "description": "Sovereign multi-AI workspace, paired computer studios, 100-step missions & OAuth 2.1 MCP gateway.",
   "websiteUrl": "https://multi-ai.blaqblda-ai.com/",
-  "version": "0.8.54",
+  "version": "0.8.55",
   "repository": {
     "url": "https://github.com/siikabash-tech/blaq-multi-ai-mcp",
     "source": "github"

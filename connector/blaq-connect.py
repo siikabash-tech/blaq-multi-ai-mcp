@@ -941,16 +941,30 @@ def customer_action(op,x):
             require_model=x["model"]
             if not isinstance(require_model,str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:/-]{0,119}",require_model) or require_model.endswith((":cloud","-cloud")):raise ValueError("Select a local model")
             body=json.dumps(dict(model=require_model,prompt=x["prompt"],system=x.get("system_prompt",""),stream=False,options=dict(num_predict=x.get("max_tokens",1024),temperature=x.get("temperature",0.2)))).encode()
-        req=Request("http://127.0.0.1:11434/api/"+("tags" if body is None else "generate"),data=body,headers={"Content-Type":"application/json"})
         client=build_opener(ProxyHandler({}),LocalOnly)
-        if body:
-            with client.open("http://127.0.0.1:11434/api/tags",timeout=5) as resp:
-                tags=json.loads(resp.read(1048576))
-            if not any(m.get("name")==require_model and not m.get("remote_host") and not m.get("remote_model") for m in tags["models"]):raise ValueError("Model unavailable locally")
+        chosen_port=11434
+        tags=None
+        last_err=None
+        for cand_port in (11434,11435,11451,11449):
+            try:
+                with client.open(f"http://127.0.0.1:{cand_port}/api/tags",timeout=5) as resp:
+                    tags=json.loads(resp.read(1048576))
+                chosen_port=cand_port
+                break
+            except (OSError,error.URLError) as exc:
+                last_err=exc
+        if tags is None:
+            raise last_err if last_err is not None else ValueError("Local Ollama service unavailable")
+        if body is None:
+            if isinstance(tags,dict) and "context" in tags:
+                tags.pop("context",None)
+            return tags
+        if not any(m.get("name")==require_model and not m.get("remote_host") and not m.get("remote_model") for m in tags["models"]):raise ValueError("Model unavailable locally")
+        req=Request(f"http://127.0.0.1:{chosen_port}/api/generate",data=body,headers={"Content-Type":"application/json"})
         with client.open(req,timeout=100) as response:result=json.loads(response.read(4194304))
         if isinstance(result,dict) and "context" in result:
             result.pop("context",None)
-        if body and (result.get("model")!=require_model or result.get("done") is not True or not result.get("response")):raise ValueError("Incomplete local result")
+        if result.get("model")!=require_model or result.get("done") is not True or not result.get("response"):raise ValueError("Incomplete local result")
         return result
     if n=="music_capabilities":return dict(formats=["JSON","PCM WAV"],native_provider="music_render_native" in local_providers() or "media" in os.getenv("BMI_PUBLIC_FEATURES","").split(","))
     if n=="music_engine_status":return dict(engine="local PCM",sample_rate=22050,ready=True)
