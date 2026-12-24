@@ -1,7 +1,7 @@
 # BLAQ-MULTI-AI (Public BMI) — Official MCP Connector, Manifest & Client Bundles
 
 [![Official MCP Registry](https://img.shields.io/badge/MCP_Registry-com.blaqblda--ai%2Fblaq--multi--ai-0f766e)](https://registry.modelcontextprotocol.io/v0.1/servers/com.blaqblda-ai%2Fblaq-multi-ai/versions/latest)
-[![mcptry](https://mcptry.com/badge/com.blaqblda-ai/blaq-multi-ai.svg)](https://mcptry.com/servers/com.blaqblda-ai/blaq-multi-ai)
+[![mcptry](https://mcptry.com/badge/com.blaqblda-ai/blaq-multi-ai)](https://mcptry.com/servers/com.blaqblda-ai/blaq-multi-ai)
 [![Website](https://img.shields.io/badge/Workspace-multi--ai.blaqblda--ai.com-1e293b)](https://multi-ai.blaqblda-ai.com/)
 
 Official public client connector (`blaq-connect.py`), Model Context Protocol (`MCP`) registry manifest (`server.json`), and one-click integration bundles for **BLAQ-MULTI-AI (Public BMI)** — the Sovereign Multi-AI Workspace, Paired Computer Studio, 100-Step Autonomous Mission Engine, and OAuth 2.1 Remote MCP Gateway.
