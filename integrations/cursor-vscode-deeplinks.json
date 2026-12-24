@@ -1,0 +1,6 @@
+{
+  "official_mcp_registry": "https://registry.modelcontextprotocol.io/v0/servers?search=blaq-multi-ai",
+  "cursor_install_url": "cursor://anysphere.cursor-deeplink/mcp/install?name=blaq-multi-ai&config=eyJ1cmwiOiJodHRwczovL211bHRpLWFpLmJsYXFibGRhLWFpLmNvbS9tY3AifQ%3D%3D",
+  "vscode_install_url": "vscode:mcp/install?%7B%22name%22%3A%22blaq-multi-ai%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fmulti-ai.blaqblda-ai.com%2Fmcp%22%7D",
+  "remote_mcp_url": "https://multi-ai.blaqblda-ai.com/mcp"
+}
