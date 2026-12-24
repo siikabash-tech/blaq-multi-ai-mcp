@@ -741,52 +741,73 @@ def run_loop(origin,token,*,once=False,work=False,diagnostics=False,autonomous=F
     failures=0
     last_boot_push=0.0
     auto_ok=lambda *a:True
-    while True:
-        try:
-            heartbeat(origin,token)
-            now_mono=time.monotonic()
-            if last_boot_push==0.0 or (now_mono-last_boot_push)>=60.0:
-                report_boot_state(origin,token)
-                last_boot_push=now_mono
-            failures=0
-            did_work=False
-            if work:
-                state=work_once(origin,token,approve=auto_ok,share=auto_ok) if autonomous else work_once(origin,token)
-                if state:
+    diag_lock=threading.Lock()
+    stop_evt=threading.Event()
+    if sleep is time.sleep and (diagnostics or autonomous):
+        def _aux_heartbeat_and_diagnostics():
+            while not stop_evt.wait(3.0):
+                try:
+                    heartbeat(origin,token)
+                    if diagnostics:
+                        with diag_lock:
+                            dstate=diagnostic_once(origin,token,approve=auto_ok) if autonomous else None
+                        if dstate:
+                            print("Diagnostic:",dstate,flush=True)
+                    if autonomous and work:
+                        wakeup_once(origin,token)
+                except Exception:
+                    pass
+        threading.Thread(target=_aux_heartbeat_and_diagnostics,daemon=True).start()
+    try:
+        while True:
+            try:
+                heartbeat(origin,token)
+                now_mono=time.monotonic()
+                if last_boot_push==0.0 or (now_mono-last_boot_push)>=60.0:
+                    report_boot_state(origin,token)
+                    last_boot_push=now_mono
+                failures=0
+                did_work=False
+                if work:
+                    state=work_once(origin,token,approve=auto_ok,share=auto_ok) if autonomous else work_once(origin,token)
+                    if state:
+                        did_work=True
+                        print("Terminal work:",state,flush=True)
+                if diagnostics:
+                    with diag_lock:
+                        state=diagnostic_once(origin,token,approve=auto_ok) if autonomous else diagnostic_once(origin,token)
+                    if state:
+                        did_work=True
+                        print("Diagnostic:",state,flush=True)
+                if autonomous and work:
+                    woken=wakeup_once(origin,token)
+                    if woken:
+                        did_work=True
+                vnc_sid=vnc_relay_once(origin,token)
+                if vnc_sid:
                     did_work=True
-                    print("Terminal work:",state,flush=True)
-            if diagnostics:
-                state=diagnostic_once(origin,token,approve=auto_ok) if autonomous else diagnostic_once(origin,token)
-                if state:
-                    did_work=True
-                    print("Diagnostic:",state,flush=True)
-            if autonomous and work:
-                woken=wakeup_once(origin,token)
-                if woken:
-                    did_work=True
-            vnc_sid=vnc_relay_once(origin,token)
-            if vnc_sid:
-                did_work=True
-            if autonomous:
-                sleep(0.25 if did_work else 1.5)
-            else:
-                sleep(5 if work or diagnostics else 15)
-        except error.HTTPError as e:
-            if e.code in RETRYABLE_HTTP and (autonomous or failures<max_failures):
-                failures+=1
-                delay=retry_delay(failures,getattr(e,"headers",None))
-                print("Service busy (HTTP %d); retrying in %ds..."%(e.code,delay),flush=True)
-                sleep(delay)
-                continue
-            raise
-        except (error.URLError,TimeoutError,socket.timeout,ConnectionError,http.client.HTTPException,ValueError):
-            if autonomous or failures<max_failures:
-                failures+=1
-                delay=retry_delay(failures)
-                print("Connection interrupted; retrying in %ds..."%delay,flush=True)
-                sleep(delay)
-                continue
-            raise
+                if autonomous:
+                    sleep(0.25 if did_work else 1.5)
+                else:
+                    sleep(5 if work or diagnostics else 15)
+            except error.HTTPError as e:
+                if e.code in RETRYABLE_HTTP and (autonomous or failures<max_failures):
+                    failures+=1
+                    delay=retry_delay(failures,getattr(e,"headers",None))
+                    print("Service busy (HTTP %d); retrying in %ds..."%(e.code,delay),flush=True)
+                    sleep(delay)
+                    continue
+                raise
+            except (error.URLError,TimeoutError,socket.timeout,ConnectionError,http.client.HTTPException,ValueError):
+                if autonomous or failures<max_failures:
+                    failures+=1
+                    delay=retry_delay(failures)
+                    print("Connection interrupted; retrying in %ds..."%delay,flush=True)
+                    sleep(delay)
+                    continue
+                raise
+    finally:
+        stop_evt.set()
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
