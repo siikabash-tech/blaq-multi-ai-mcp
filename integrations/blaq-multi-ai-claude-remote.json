@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "blaq-multi-ai": {
+      "type": "http",
+      "url": "https://multi-ai.blaqblda-ai.com/mcp"
+    }
+  }
+}

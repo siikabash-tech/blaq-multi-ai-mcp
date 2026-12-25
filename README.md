@@ -17,17 +17,32 @@ Official public client connector (`blaq-connect.py`), Model Context Protocol (`M
 
 ## Quick Connect Across AI Platforms
 
-### 1. Claude Code & Anthropic Claude
+### 1. Claude
+
+Use the remote OAuth connector for interactive accounts. In Claude Code run the command below, then authenticate using the client’s MCP controls.
+
 ```bash
 claude mcp add --transport http blaq-multi-ai https://multi-ai.blaqblda-ai.com/mcp
 ```
-Or install the packaged Claude Desktop extension bundle: [`integrations/blaq-multi-ai.mcpb`](./integrations/blaq-multi-ai.mcpb).
 
-### 2. Google Gemini, Gemini CLI & Antigravity
-Connect directly via OAuth 2.1 (`180-day` rotating refresh tokens + zero-prompt read annotations) to `https://multi-ai.blaqblda-ai.com/mcp`, or install [`integrations/blaq-multi-ai-gemini.zip`](./integrations/blaq-multi-ai-gemini.zip).
+[Remote Claude Code configuration](./integrations/blaq-multi-ai-claude-remote.json) is also available. The [optional Desktop bridge](./integrations/blaq-multi-ai.mcpb) retains support for existing personal agent tokens. It is a separate transport and does not perform interactive OAuth. Do not configure both routes under the same name.
 
-### 3. OpenAI ChatGPT & Codex CLI
-Add `https://multi-ai.blaqblda-ai.com/mcp` as a custom OAuth 2.1 MCP connector in ChatGPT Developer Mode or Codex CLI (`Bearer bmi_pat_...` Personal Autonomous Agent Tokens are also supported from your BMI Security Vault).
+### 2. Gemini and Antigravity
+
+Use the [Gemini CLI extension](./integrations/blaq-multi-ai-gemini.zip) with OAuth. It leaves confirmation decisions to the client. Use the [dedicated Antigravity entry](./integrations/blaq-multi-ai-antigravity.json) for direct configuration. Merge just the server entry into existing settings. Antigravity uses `serverUrl` and Gemini CLI uses `httpUrl`.
+
+### 3. ChatGPT and Codex
+
+Use the Public BMI OAuth connector or the [Public BMI plugin](./integrations/blaq-multi-ai-public.zip). For a custom connector refresh tool metadata after changes. Published tools follow the host review process. Check the selected account's tool list before dispatch.
+
+
+## Gateway compatibility and recovery
+
+- Check the active tool schema for this account and the current OAuth grant. Refresh stale tool metadata where the client supports it. Keep connector-only account selection outside raw MCP arguments.
+- Use `workspace_setup_status` only inside `bmi_query` when the current query enum includes it. If absent, report that setup status is unavailable. Do not route it through `bmi`. For general workspace health only, use `bmi_workspace_status`.
+- Use `autonomous_work_finisher` only when explicitly available and authorized, directly or in the `bmi` action enum. Never include it in a read batch. Preserve all client and server approvals.
+- For a previous request, use `compound.resume` only if listed in the current query enum and its schema accepts the original request ID. Otherwise check a known job with `device_work_get` or use an explicitly documented read-only lookup. If the outcome is unknown, stop without repeating the action.
+- A 503, timeout or generic internal error does not establish that OAuth expired. Retry only bounded reads. On access denial stop without changing scopes, accounts or devices. Never share cached results across users.
 
 ### 4. Cursor, VS Code & Windsurf
 See [`integrations/cursor-vscode-deeplinks.json`](./integrations/cursor-vscode-deeplinks.json) or add to `mcp.json`:
