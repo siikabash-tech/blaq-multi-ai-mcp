@@ -29,7 +29,9 @@ claude mcp add --transport http blaq-multi-ai https://multi-ai.blaqblda-ai.com/m
 
 ### 2. Gemini and Antigravity
 
-Use the [Gemini CLI extension](./integrations/blaq-multi-ai-gemini.zip) with OAuth. It leaves confirmation decisions to the client. Use the [dedicated Antigravity entry](./integrations/blaq-multi-ai-antigravity.json) for direct configuration. Merge just the server entry into existing settings. Antigravity uses `serverUrl` and Gemini CLI uses `httpUrl`.
+Install from this repository using `gemini extensions install https://github.com/siikabash-tech/blaq-multi-ai-mcp` and review the connection. Sign in to your own Public BMI account. Ask for the total and mean of 2, 4 and 6. Expect 12 and 4 without a device job.
+
+For manual installation, use the [Gemini CLI extension](./integrations/blaq-multi-ai-gemini.zip) with OAuth. It leaves confirmation decisions to the client. The [Antigravity plugin folder](./integrations/antigravity/) includes validation instructions. Alternatively, use the [dedicated Antigravity entry](./integrations/blaq-multi-ai-antigravity.json) for direct configuration. Merge just the server entry into existing settings. Antigravity uses `serverUrl` and Gemini CLI uses `httpUrl`.
 
 ### 3. ChatGPT and Codex
 

@@ -1,0 +1,10 @@
+{
+  "name": "blaq-multi-ai-public",
+  "version": "0.8.62",
+  "description": "Check your Public BMI workspace, analyse data and coordinate tasks on computers you pair. Sign in with OAuth and review actions in your client.",
+  "mcpServers": {
+    "blaq_multi_ai_public": {
+      "httpUrl": "https://multi-ai.blaqblda-ai.com/mcp"
+    }
+  }
+}
