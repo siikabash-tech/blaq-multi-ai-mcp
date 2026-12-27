@@ -16,6 +16,9 @@ jobs:
           tar -xzf release.tar.gz --strip-components=1 -C release
           cd release
           unzip -t integrations/blaq-multi-ai-gemini.zip
+          unzip -p integrations/blaq-multi-ai-gemini.zip gemini-extension.json | jq -e '.mcpServers.blaq_multi_ai_public.trust != true'
+          jq -e '.version == "0.8.62"' .cursor-plugin/plugin.json
+          jq -e '.mcpServers.workspace.serverUrl == "https://multi-ai.blaqblda-ai.com/mcp"' integrations/antigravity/mcp_config.json
           jq -e '.mcpServers.blaq_multi_ai_public | (.httpUrl == "https://multi-ai.blaqblda-ai.com/mcp") and (.trust != true)' gemini-extension.json
           jq -e '.mcpServers["blaq-multi-ai"].url == "https://multi-ai.blaqblda-ai.com/mcp"' mcp.json
       - name: Validate standalone Antigravity plugin with the official CLI
