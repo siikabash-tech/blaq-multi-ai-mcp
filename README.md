@@ -19,7 +19,25 @@ Official public client connector (`blaq-connect.py`), Model Context Protocol (`M
 
 ### 1. Claude
 
-Use the remote OAuth connector for interactive accounts. In Claude Code run the command below, then authenticate using the client’s MCP controls.
+#### Claude Free
+
+You can add Public BMI directly in Claude on the web or desktop. Claude Free supports one custom connector. If you already use that slot, check which service is connected before changing it.
+
+1. Open [Claude](https://claude.ai/). From the **+** menu in a chat, choose **Connectors** → **Manage connectors**.
+2. Choose **Add** → **Custom** → **Web**. Name the connector `BLAQ-MULTI-AI-PUBLIC`.
+3. Paste `https://multi-ai.blaqblda-ai.com/mcp` into the server URL field and select **Continue**.
+4. Review the detected OAuth settings, choose **Sign in now** and select **Add**. If prompted, click **Connect**. Sign in with your own [Public BMI](https://multi-ai.blaqblda-ai.com/) account and review the requested permissions before approving access. Leave custom request headers blank.
+5. In a new chat, try this sample without pairing a device or sharing any files.
+
+> Use BLAQ-MULTI-AI-PUBLIC’s bmi_query tool to calculate the sum and mean of 2, 4 and 6. Use only these numbers.
+
+Check that Claude shows a tool call to Public BMI and returns a **sum of 12** and a **mean of 4**.
+
+See [Claude’s custom connector instructions](https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities) for setup options.
+
+#### Claude Code
+
+Run the command below, then authenticate using the client’s MCP controls.
 
 ```bash
 claude mcp add --transport http blaq-multi-ai https://multi-ai.blaqblda-ai.com/mcp
