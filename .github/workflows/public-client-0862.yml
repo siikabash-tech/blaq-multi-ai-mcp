@@ -1,0 +1,26 @@
+name: Public client validation 0.8.62
+on:
+  push:
+    branches: [test/public-client-validation-0862]
+permissions: {}
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch published client files at the release commit
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --proto-redir '=https' -fsSL --retry 2 https://codeload.github.com/siikabash-tech/blaq-multi-ai-mcp/tar.gz/b44de173dff2210d4c20aae0d29f48372221b16a -o release.tar.gz
+          mkdir release
+          tar -xzf release.tar.gz --strip-components=1 -C release
+          cd release
+          unzip -t integrations/blaq-multi-ai-gemini.zip
+          jq -e '.mcpServers.blaq_multi_ai_public | (.httpUrl == "https://multi-ai.blaqblda-ai.com/mcp") and (.trust != true)' gemini-extension.json
+          jq -e '.mcpServers["blaq-multi-ai"].url == "https://multi-ai.blaqblda-ai.com/mcp"' mcp.json
+      - name: Validate standalone Antigravity plugin with the official CLI
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --proto-redir '=https' -fsSL --retry 2 https://antigravity.google/cli/install.sh -o "$RUNNER_TEMP/agy-install.sh"
+          bash "$RUNNER_TEMP/agy-install.sh"
+          "$HOME/.local/bin/agy" plugin validate --strict ./release/integrations/antigravity
